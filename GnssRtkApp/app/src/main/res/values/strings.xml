@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GNSS RTK</string>
+    <string name="notification_channel_name">GNSS Service</string>
+    <string name="notification_channel_description">NTRIP connection and GNSS status</string>
+</resources>

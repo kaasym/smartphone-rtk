@@ -1,0 +1,27 @@
+[Unit]
+Description=GNSS str2str ByNav->RTCM3 converter (internal port 2103)
+After=gnss-proxy.service
+Requires=gnss-proxy.service
+
+# NOTE: The "-p <LAT> <LON> <HEIGHT>" arguments below define the base
+# station position for the NTRIP caster. Replace the 0.0 values with
+# your own coordinates, determined via 24 h static observation + PPP
+# (e.g. CSRS-PPP). Placeholder syntax: -p <LAT> <LON> <HEIGHT>
+[Service]
+Type=simple
+ExecStartPre=/bin/mkdir -p /var/log/gnss
+ExecStart=/usr/local/bin/str2str \
+    -in tcpcli://127.0.0.1:2110#nov \
+    -out tcpsvr://:2103#rtcm3 \
+    -out file:///var/log/gnss/base_%%Y%%m%%d%%h%%M.rtcm3::S=24 \
+    -msg "1074(1),1084(1),1094(1),1124(1),1006(5),1019(5),1020(5),1042(5),1046(5)" \
+    -p 0.0 0.0 0.0 \
+    -t 1 -s 5000 -r 5000
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gnss-caster
+
+[Install]
+WantedBy=multi-user.target

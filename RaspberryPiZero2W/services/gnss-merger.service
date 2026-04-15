@@ -1,0 +1,19 @@
+[Unit]
+Description=RTCM3 Stream Merger (str2str + BKG ephemeris -> port 2102)
+After=gnss-caster.service gnss-bkg-ephem.service
+Requires=gnss-caster.service gnss-bkg-ephem.service
+
+[Service]
+Type=simple
+Environment=SRC1_PORT=2103
+Environment=SRC2_PORT=2104
+Environment=OUT_PORT=2102
+ExecStart=/usr/bin/python3 /usr/local/bin/rtcm_merger.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gnss-merger
+
+[Install]
+WantedBy=multi-user.target

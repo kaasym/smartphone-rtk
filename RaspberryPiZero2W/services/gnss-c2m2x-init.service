@@ -1,0 +1,13 @@
+[Unit]
+Description=C2-M2X Basisstation Initialisierung
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/local/bin/c2m2x_base_config.sh
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=BKG Broadcast Ephemeris Feed to C2-M2X
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/gnss-bkg-credentials.env
+Type=simple
+ExecStart=/usr/local/bin/str2str \
+    -in ${BKG_NTRIP_URL}#rtcm3 \
+    -out serial://c2m2x_port2:115200:8:n:1#rtcm3
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gnss-bkg-feed
+
+[Install]
+WantedBy=multi-user.target

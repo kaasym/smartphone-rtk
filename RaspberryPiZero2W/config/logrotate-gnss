@@ -1,0 +1,14 @@
+/var/log/gnss/*.rtcm3 {
+    daily
+    rotate 7
+    compress
+    missingok
+    notifempty
+}
+/var/log/gnss/health-check.log {
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+}

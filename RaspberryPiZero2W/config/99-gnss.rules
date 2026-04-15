@@ -1,0 +1,18 @@
+# ByNav C2-M2X USB-Serial (QinHeng CH34x Dual Serial)
+#
+# Die Seriennummer des eigenen Empfängers ermitteln mit:
+#   udevadm info -a -n /dev/ttyACM0 | grep '{serial}'
+# Dann <DEINE_SERIENNUMMER> in den beiden folgenden Zeilen ersetzen.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d2", ATTRS{serial}=="<DEINE_SERIENNUMMER>", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="c2m2x", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d2", ATTRS{serial}=="<DEINE_SERIENNUMMER>", ENV{ID_USB_INTERFACE_NUM}=="02", SYMLINK+="c2m2x_port2", MODE="0666"
+
+# Fallback ohne Seriennummer — nur sinnvoll, wenn exakt EIN CH34x-Gerät
+# am System angeschlossen ist. Andernfalls sind Kollisionen möglich.
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEL_ID}=="55d2", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="c2m2x", MODE="0666"
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEL_ID}=="55d2", ENV{ID_USB_INTERFACE_NUM}=="02", SYMLINK+="c2m2x_port2", MODE="0666"
+
+# u-blox GNSS Receiver (optional)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1546", ATTRS{idProduct}=="01a8", SYMLINK+="ublox", MODE="0666"
+
+# FTDI FT4232H für MIKROE Click Logger / u-blox MAX-F10S (optional)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1546", ATTRS{idProduct}=="050f", ENV{ID_USB_INTERFACE_NUM}=="02", SYMLINK+="ublox_f10s", MODE="0666"

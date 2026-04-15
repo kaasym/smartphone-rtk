@@ -1,0 +1,18 @@
+[Unit]
+Description=ByNav Binary Proxy (patches GPSEPHEMB ID 7 -> 41 for RTKLIB)
+Before=gnss-caster.service
+
+[Service]
+Type=simple
+Environment=SERIAL_PORT=/dev/c2m2x
+Environment=SERIAL_BAUD=115200
+Environment=TCP_PORT=2110
+ExecStart=/usr/bin/python3 /usr/local/bin/bynav_proxy.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gnss-proxy
+
+[Install]
+WantedBy=multi-user.target

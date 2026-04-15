@@ -1,0 +1,21 @@
+[Unit]
+Description=BKG Broadcast Ephemeris (RTCM 1019/1020/1042/1046 to port 2104)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/gnss-bkg-credentials.env
+Type=simple
+ExecStart=/usr/local/bin/str2str \
+    -in ${BKG_NTRIP_URL}#rtcm3 \
+    -out tcpsvr://:2104#rtcm3 \
+    -msg "1019,1020,1042,1046" \
+    -t 1 -s 10000 -r 10000
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gnss-bkg-ephem
+
+[Install]
+WantedBy=multi-user.target

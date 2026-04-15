@@ -1,0 +1,6 @@
+[Unit]
+Description=GNSS Health Check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gnss-health-check.sh
