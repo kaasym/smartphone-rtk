@@ -121,6 +121,11 @@ jobs:
               "        }\n"
               "    }\n\n"
               "    fun updateConfig(config: NtripConfig) {")
+          rep(p, "            val entity = NtripProfileEntity.fromConfig(_currentConfig.value)\n",
+              "            val cur = _currentConfig.value\n"
+              "            val existing = if (cur.id != 0L) ntripProfileDao.getById(cur.id) else null\n"
+              "            val toSave = if (existing != null && existing.name != cur.name) cur.copy(id = 0) else cur\n"
+              "            val entity = NtripProfileEntity.fromConfig(toSave)\n")
           rep(p, "            ntripProfileDao.insert(entity)\n",
               "            val id = ntripProfileDao.insert(entity)\n"
               "            ntripProfileDao.deactivateAll()\n"
