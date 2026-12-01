@@ -83,6 +83,67 @@ jobs:
           ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
           EOF
 
+      - name: Patch app (NTRIP profile, sourcetable)
+        run: |
+          python3 - <<'PY'
+          import re
+          def rep(p, old, new):
+              s = open(p).read()
+              assert old in s, f"patch failed in {p}: {old[:50]!r}"
+              open(p, "w").write(s.replace(old, new, 1))
+
+          B = "app/src/main/java/com/gnssrtk/app/"
+          # 1) allow http (sourcetable via OkHttp)
+          rep("app/src/main/AndroidManifest.xml", "<application", '<application\n        android:usesCleartextTraffic="true"')
+
+          # 2) Dashboard Connect uses saved profile
+          p = B + "presentation/dashboard/DashboardViewModel.kt"
+          rep(p, "import javax.inject.Inject", "import javax.inject.Inject\nimport com.gnssrtk.app.data.local.dao.NtripProfileDao")
+          rep(p, "private val serviceState: GnssServiceState\n", "private val serviceState: GnssServiceState,\n    private val ntripProfileDao: NtripProfileDao\n")
+          rep(p, "val intent = GnssService.startIntent(application, config, mockEnabled)",
+              "val saved = ntripProfileDao.getActive().first()\n"
+              "                ?: ntripProfileDao.getAll().first().maxByOrNull { it.id }\n"
+              "            val intent = GnssService.startIntent(application, saved?.toConfig() ?: config, mockEnabled)")
+
+          # 3) Config screen: load saved profile on open, mark saved/selected profile active
+          p = B + "presentation/config/NtripConfigViewModel.kt"
+          rep(p, "    fun updateConfig(config: NtripConfig) {",
+              "    init {\n"
+              "        viewModelScope.launch {\n"
+              "            val saved = ntripProfileDao.getActive().first()\n"
+              "                ?: ntripProfileDao.getAll().first().maxByOrNull { it.id }\n"
+              "            if (saved != null) _currentConfig.value = saved.toConfig()\n"
+              "        }\n"
+              "    }\n\n"
+              "    fun updateConfig(config: NtripConfig) {")
+          rep(p, "            ntripProfileDao.insert(entity)\n",
+              "            val id = ntripProfileDao.insert(entity)\n"
+              "            ntripProfileDao.deactivateAll()\n"
+              "            ntripProfileDao.activate(id)\n"
+              "            _currentConfig.value = _currentConfig.value.copy(id = id)\n")
+          rep(p, "    fun loadProfile(config: NtripConfig) {\n        _currentConfig.value = config\n",
+              "    fun loadProfile(config: NtripConfig) {\n        _currentConfig.value = config\n"
+              "        viewModelScope.launch {\n"
+              "            ntripProfileDao.deactivateAll()\n"
+              "            ntripProfileDao.activate(config.id)\n"
+              "        }\n")
+          s = open(p).read()
+          if "import kotlinx.coroutines.flow.first" not in s:
+              s = s.replace("import javax.inject.Inject", "import javax.inject.Inject\nimport kotlinx.coroutines.flow.first", 1)
+              open(p, "w").write(s)
+
+          # 4) Source table: sort alphabetically, show message when empty
+          p = B + "presentation/config/NtripConfigViewModel.kt"
+          rep(p, "_sourceTable.value = entries", "_sourceTable.value = entries.sortedBy { it.mountpoint.lowercase() }")
+          p = B + "presentation/config/NtripConfigScreen.kt"
+          rep(p, "if (showSourceTable && sourceTable.isNotEmpty()) {", "if (showSourceTable) {")
+          rep(p, "                        for (entry in sourceTable) {",
+              "                        if (isLoading) Text(\"Loading…\")\n"
+              "                        else if (sourceTable.isEmpty()) Text(\"No mountpoints (check host/port)\")\n"
+              "                        for (entry in sourceTable) {")
+          print("patches OK")
+          PY
+
       - name: local.properties
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
