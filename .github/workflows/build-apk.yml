@@ -95,6 +95,11 @@ jobs:
           B = "app/src/main/java/com/gnssrtk/app/"
           # 1) allow http (sourcetable via OkHttp)
           rep("app/src/main/AndroidManifest.xml", "<application", '<application\n        android:usesCleartextTraffic="true"')
+          rep("app/src/main/AndroidManifest.xml", '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.INTERNET" />\n'
+              '    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"\n'
+              '        xmlns:tools="http://schemas.android.com/tools"\n'
+              '        tools:ignore="MockLocation,ProtectedPermissions" />')
 
           # 2) Dashboard Connect uses saved profile
           p = B + "presentation/dashboard/DashboardViewModel.kt"
